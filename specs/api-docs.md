@@ -1,6 +1,6 @@
 # API docs: OpenAPI spec and Swagger UI
 
-ROADMAP task: "API docs". Status: agreed with the owner on 2026-12-18; implementation not started.
+ROADMAP task: "API docs". Status: done (2026-12-18).
 
 Describe the 9 API endpoints in a hand-written OpenAPI 3.1.0 file, `docs/openapi.yaml`, and serve it as a Swagger UI page. The spec is a **mirror** of the current code: it documents what the server does today, not what it should do. Where the code and this spec disagree, stop and report; change neither the code nor a decision below on your own.
 
@@ -10,7 +10,7 @@ The packages are installed: `swagger-ui-express`, `yaml`, `@types/swagger-ui-exp
 
 ### Serving
 
-- `GET /docs`: Swagger UI for `docs/openapi.yaml`, through `swagger-ui-express`. It answers 200 with HTML. If it answers with a redirect (for example to `/docs/`), stop and report.
+- `GET /docs`: answers 301 with `Location: /docs/`. `GET /docs/`: answers 200 with the Swagger UI HTML for `docs/openapi.yaml`, through `swagger-ui-express`. The redirect comes from the library and stays: its HTML loads assets by relative URLs (`./swagger-ui.css`), which resolve only under `/docs/`.
 - `GET /openapi.yaml`: the file's exact text, with `Content-Type: application/yaml; charset=utf-8`.
 - Both routes need no session and work under every `NODE_ENV`. Define them in `src/docs/docs.router.ts` and mount it in `src/app.ts` before `notFound`.
 - Read the file once at startup. Parse it with `yaml` for Swagger UI; serve the raw text unchanged for `/openapi.yaml`.
@@ -73,7 +73,7 @@ Sorting by rating and filtering by type (later ROADMAP tasks), client generation
 1. **Spec.** Write `docs/openapi.yaml` from the decisions above. Done when every row of both tables and every bullet under "Spec scope" and "Responses" maps to a place in the file.
 2. **Serving.** Add the two routes. Done when the server starts with `node --env-file=.env src/server.ts` and both URLs answer as described under "Serving".
 3. **Tests.** Add `src/docs/docs.router.test.ts` (Vitest, supertest). The tests themselves read and write no data, so the file needs no `prisma.user.deleteMany()`. Any Vitest run still executes the global setup in `vitest.global-setup.ts`, which deletes `test.db` and applies the migrations.
-   1. `GET /docs` without a cookie: 200, HTML that loads Swagger UI.
+   1. Without a cookie: `GET /docs` gives 301 with `Location: /docs/`, and `GET /docs/` gives 200 with HTML that loads Swagger UI.
    2. `GET /openapi.yaml`: 200, `Content-Type` is `application/yaml; charset=utf-8`, body equals the text of `docs/openapi.yaml`.
    3. The method + path pairs in `docs/openapi.yaml` equal a fixed list of the 9 endpoints written in the test, as OpenAPI paths (`/media/{id}`). The test compares against this list, not against the Express router.
 

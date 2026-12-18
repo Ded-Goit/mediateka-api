@@ -85,6 +85,15 @@ curl.exe -b cookies.txt http://localhost:3000/auth/me
 curl.exe -b cookies.txt http://localhost:3000/media
 ```
 
+## API documentation
+
+With the server running, open these addresses:
+
+- `http://localhost:3000/docs`: Swagger UI, an interactive page with all endpoints.
+- `http://localhost:3000/openapi.yaml`: the OpenAPI file, for example to import into Postman or Insomnia.
+
+To call the endpoints from Swagger UI, log in first: open `POST /auth/login`, click "Try it out", send the demo user's email and password, and click "Execute". The browser keeps the session cookie, so "Try it out" then works for the other endpoints.
+
 ## Scripts
 
 | Script                 | What it does                                                   |

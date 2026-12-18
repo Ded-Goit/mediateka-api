@@ -55,4 +55,6 @@ Setup is already done with `npm run setup` and `npm run db:reset`. `npm run db:r
 
 - `PRD.md`: product rules, customer requirements kept apart from current code behaviour, and open questions. Read it before you change business behaviour (status, rating, completion, ownership, validation) or when a requirement looks unspecified. Bring open questions to the user; leave the answer to them.
 - `README.md`: setup steps and curl examples.
+- `docs/openapi.yaml`: the OpenAPI spec of the API, served at `/docs`. Read it before you add or change an endpoint, a request field or a response.
+- When an endpoint, its input or its response changes, update `docs/openapi.yaml` in the same change as the code.
 - `ROADMAP.md`: planned tasks in priority order. Read it when you choose the next task, or before you change an endpoint, the media list, or the API docs.
