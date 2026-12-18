@@ -124,7 +124,7 @@ paths:
       tags: [media]
       summary: List media items
       description: |
-        Lists the current user's items, newest first. A page past the end returns an empty `items` list.
+        Lists the current user's items, newest first by default; see `sort`. A page past the end returns an empty `items` list.
 
         Unknown query parameters are ignored. Current implementation, not confirmed by the product owner; may change.
       operationId: listMedia
@@ -137,6 +137,14 @@ paths:
           description: Only items with this status.
           schema:
             $ref: "#/components/schemas/MediaStatus"
+        - name: sort
+          in: query
+          required: false
+          description: |
+            Order by rating: `rating_desc` (5 to 1) or `rating_asc` (1 to 5). Values are case-sensitive; any other value, an empty value or a repeated parameter is a 400. Items without a rating come last in both directions. Items with the same rating, and items without a rating, are ordered newest first, then by id descending. Without `sort`, the list is newest first. The filter by `status` applies before sorting, and `page`/`perPage` apply after it; `totalItems` does not depend on `sort`.
+          schema:
+            type: string
+            enum: [rating_desc, rating_asc]
         - name: page
           in: query
           required: false

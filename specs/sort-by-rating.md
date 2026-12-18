@@ -1,6 +1,6 @@
 # Sort the media list by rating
 
-ROADMAP task: "Sort the media list by rating." Status: spec agreed with the owner (2026-12-18), not implemented.
+ROADMAP task: "Sort the media list by rating." Status: implemented and verified (2026-12-18).
 
 Add an optional `sort` query parameter to `GET /media` that orders the user's items by rating. Every decision below comes from the owner. Where the code and this spec disagree, stop and report; change neither the code nor a decision on your own.
 

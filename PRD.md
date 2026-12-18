@@ -22,7 +22,7 @@ Confirmed by the product owner (2026-12-14, reconfirmed 2026-12-18):
 
 - Register, log in, log out, and get the current user. A session cookie keeps the user logged in.
 - Create, read, update and delete media items in the user's own list.
-- List the user's items with pagination and an optional status filter.
+- List the user's items with pagination, an optional status filter, and optional sorting by rating.
 
 ## Planned work
 
@@ -44,7 +44,7 @@ This is what the code does today. Only the points that match a customer requirem
 - A rating cannot be cleared while the item stays completed: the API does not accept `null` for `rating`.
 - Titles are trimmed and must be 1 to 100 characters. Duplicate titles are allowed, also with the same type.
 - Another user's item returns 404, the same as a missing item.
-- The list is ordered newest first. A page past the end returns an empty list.
+- The list is ordered newest first by default. With `sort=rating_desc` or `sort=rating_asc` it is ordered by rating; items without a rating come last, and items with the same rating stay newest first. A page past the end returns an empty list.
 - Unknown fields in a request body are rejected with 400. Unknown query parameters are ignored.
 - Emails are stored in lowercase and must be unique. Passwords have at least 8 characters at registration.
 - Registration also logs the user in. A session lasts 7 days.
@@ -63,20 +63,20 @@ The product owner has not decided these. Do not answer them in code or docs with
 
 - Each item belongs to one user, and deleting a user deletes the user's items and sessions: `prisma/schema.prisma:37`, `prisma/schema.prisma:50`.
 - Media types book, movie, series, game: `prisma/schema.prisma:11-16`, `src/media/media.schema.ts:4`.
-- Statuses planned, in_progress, completed; default `planned`: `prisma/schema.prisma:18-22`, `prisma/schema.prisma:46`, `src/media/media.schema.ts:5`, `src/media/media.schema.ts:14`.
+- Statuses planned, in_progress, completed; default `planned`: `prisma/schema.prisma:18-22`, `prisma/schema.prisma:46`, `src/media/media.schema.ts:5`, `src/media/media.schema.ts:15`.
 - All media routes require a logged-in user: `src/media/media.router.ts:14`.
-- Every media query is limited to the user's own items, and another user's item is a 404: `src/media/media.service.ts:46`, `src/media/media.service.ts:66-75`, `src/media/media.service.ts:100-116`, `src/media/media.service.ts:119-126`.
-- Responses do not include `userId`: `src/media/media.service.ts:13-22`.
-- Rating is an integer from 1 to 5: `src/media/media.schema.ts:9`. The database column has no constraint: `prisma/schema.prisma:47`.
+- Every media query is limited to the user's own items, and another user's item is a 404: `src/media/media.service.ts:64`, `src/media/media.service.ts:84-93`, `src/media/media.service.ts:118-134`, `src/media/media.service.ts:137-144`.
+- Responses do not include `userId`: `src/media/media.service.ts:14-23`.
+- Rating is an integer from 1 to 5: `src/media/media.schema.ts:10`. The database column has no constraint: `prisma/schema.prisma:47`.
 - Rating only on completed items, otherwise 400: `src/media/completion-rule.ts:22-31`.
 - Leaving `completed` clears rating and `completedAt`: `src/media/completion-rule.ts:32`.
 - Staying completed keeps `completedAt` and keeps the old rating unless a new one is sent: `src/media/completion-rule.ts:35-41`.
 - Becoming completed sets `completedAt` to now; rating is optional: `src/media/completion-rule.ts:43`.
-- The completion rule runs on create and update: `src/media/media.service.ts:82`, `src/media/media.service.ts:100-101`.
-- Title is trimmed, 1 to 100 characters, with no uniqueness rule: `src/media/media.schema.ts:7`, `prisma/schema.prisma:44`.
-- Request bodies are strict; an update needs at least one field: `src/media/media.schema.ts:11-16`, `src/media/media.schema.ts:18-29`.
-- List query: optional status filter, `page` from 1, `perPage` from 1 to 100 (default 20), not strict: `src/media/media.schema.ts:31-35`.
-- List order: newest first, then by id: `src/media/media.service.ts:51`.
+- The completion rule runs on create and update: `src/media/media.service.ts:100`, `src/media/media.service.ts:118-119`.
+- Title is trimmed, 1 to 100 characters, with no uniqueness rule: `src/media/media.schema.ts:8`, `prisma/schema.prisma:44`.
+- Request bodies are strict; an update needs at least one field: `src/media/media.schema.ts:12-17`, `src/media/media.schema.ts:19-30`.
+- List query: optional status filter, optional `sort` (`rating_desc`, `rating_asc`), `page` from 1, `perPage` from 1 to 100 (default 20), not strict: `src/media/media.schema.ts:6`, `src/media/media.schema.ts:32-37`.
+- List order: newest first, then by id; with `sort`, by rating with nulls last, then newest first, then by id: `src/media/media.service.ts:44-58`, `src/media/media.service.ts:69`.
 - Email is lowercased and unique; a taken email is 409: `src/auth/auth.schema.ts:3`, `prisma/schema.prisma:26`, `src/auth/auth.service.ts:48-53`.
 - Password: at least 8 characters to register: `src/auth/auth.schema.ts:7`.
 - Login returns the same error for an unknown email and a wrong password: `src/auth/auth.service.ts:62-67`.

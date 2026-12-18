@@ -159,6 +159,107 @@ describe("GET /media", () => {
     expect(res.status).toBe(400);
     expect(res.body).toHaveProperty("errors.page");
   });
+
+  describe("sorting by rating", () => {
+    type ListBody = {
+      items: { title: string }[];
+      totalItems: number;
+      totalPages: number;
+    };
+
+    async function getList(query: string): Promise<ListBody> {
+      const res = await agent.get(`/media?${query}`);
+      expect(res.status).toBe(200);
+      return res.body as ListBody;
+    }
+
+    async function getTitles(query: string): Promise<string[]> {
+      const body = await getList(query);
+      return body.items.map((item) => item.title);
+    }
+
+    beforeEach(async () => {
+      // Created in this order, so A is the oldest and G the newest.
+      const items = [
+        { title: "A", status: "completed", rating: 3 },
+        { title: "B", status: "planned" },
+        { title: "C", status: "completed", rating: 5 },
+        { title: "D", status: "completed" },
+        { title: "E", status: "completed", rating: 3 },
+        { title: "F", status: "completed", rating: 1 },
+        { title: "G", status: "in_progress" },
+      ];
+      for (const item of items) {
+        await agent.post("/media").send({ type: "book", ...item });
+      }
+    });
+
+    it("sorts by rating from highest to lowest, unrated items last", async () => {
+      expect(await getTitles("sort=rating_desc")).toEqual([
+        "C",
+        "E",
+        "A",
+        "F",
+        "G",
+        "D",
+        "B",
+      ]);
+    });
+
+    it("sorts by rating from lowest to highest, unrated items last", async () => {
+      expect(await getTitles("sort=rating_asc")).toEqual([
+        "F",
+        "E",
+        "A",
+        "C",
+        "G",
+        "D",
+        "B",
+      ]);
+    });
+
+    it("sorts after filtering by status", async () => {
+      const body = await getList("status=completed&sort=rating_desc");
+
+      expect(body.items.map((item) => item.title)).toEqual([
+        "C",
+        "E",
+        "A",
+        "F",
+        "D",
+      ]);
+      expect(body.totalItems).toBe(5);
+    });
+
+    it("splits the sorted list into pages without repeats or gaps", async () => {
+      const pages: ListBody[] = [];
+      for (const page of [1, 2, 3, 4]) {
+        pages.push(await getList(`sort=rating_desc&perPage=2&page=${page}`));
+      }
+      const unsorted = await getList("perPage=2");
+
+      expect(pages.map((body) => body.items.map((item) => item.title))).toEqual(
+        [["C", "E"], ["A", "F"], ["G", "D"], ["B"]],
+      );
+      for (const body of pages) {
+        expect(body.totalItems).toBe(unsorted.totalItems);
+        expect(body.totalPages).toBe(unsorted.totalPages);
+      }
+      expect(unsorted).toMatchObject({ totalItems: 7, totalPages: 4 });
+    });
+
+    it.each([
+      "sort=rating",
+      "sort=RATING_DESC",
+      "sort=",
+      "sort=rating_asc&sort=rating_desc",
+    ])("rejects %s", async (query) => {
+      const res = await agent.get(`/media?${query}`);
+
+      expect(res.status).toBe(400);
+      expect(res.body).toHaveProperty("errors.sort");
+    });
+  });
 });
 
 describe("another user's items", () => {
