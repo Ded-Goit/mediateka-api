@@ -1,0 +1,3 @@
+- todo: API docs: describe the API in OpenAPI format in `docs/openapi.yaml` and serve it on a Swagger UI page; when an endpoint changes, update the spec in the same change as the code.
+- todo: Sort the media list by rating.
+- todo: Filter the media list by type.

@@ -55,3 +55,4 @@ Setup is already done with `npm run setup` and `npm run db:reset`. `npm run db:r
 
 - `PRD.md`: product rules, customer requirements kept apart from current code behaviour, and open questions. Read it before you change business behaviour (status, rating, completion, ownership, validation) or when a requirement looks unspecified. Bring open questions to the user; leave the answer to them.
 - `README.md`: setup steps and curl examples.
+- `ROADMAP.md`: planned tasks in priority order. Read it when you choose the next task, or before you change an endpoint, the media list, or the API docs.
