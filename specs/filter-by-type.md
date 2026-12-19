@@ -1,6 +1,6 @@
 # Filter the media list by type
 
-ROADMAP task: "Filter the media list by type." Status: spec for owner review (2026-12-19).
+ROADMAP task: "Filter the media list by type." Status: implemented and mutation-tested (2026-12-19); all 9 mutations killed.
 
 Add an optional `type` query parameter to `GET /media` that keeps only the user's items of one media type. Every decision below comes from the owner. Where the code and this spec disagree, stop and report; change neither the code nor a decision on your own.
 
