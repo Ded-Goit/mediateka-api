@@ -33,6 +33,8 @@ These pass (checked 2026-12-18):
 - `npm run lint`
 - `npm run format:check`. It also checks Markdown, so docs must pass it.
 
+`npm test` runs the Vitest suite (passed on 2026-12-19). Its global setup (`vitest.global-setup.ts`) deletes and recreates `test.db` and applies the migrations. Ask the user for an explicit yes right before every single run, reruns included: an earlier yes covers only the run it was given for.
+
 Start the server: `node --env-file=.env src/server.ts`. It listens on `http://localhost:3000`. Demo login: `demo@example.com` / `password123`. `npm run dev` adds `--watch`. On the owner's Windows machine it has started and printed `Server listening on http://localhost:3000`, but on 2026-12-18 it kept restarting on `node_modules` changes and did not reach that line.
 
 Setup is already done with `npm run setup` and `npm run db:reset`. `npm run db:reset` deletes all data in `dev.db` and reloads the seed: ask the user before you run it.
@@ -53,8 +55,22 @@ Setup is already done with `npm run setup` and `npm run db:reset`. `npm run db:r
 
 ## Docs
 
-- `PRD.md`: product rules, customer requirements kept apart from current code behaviour, and open questions. Read it before you change business behaviour (status, rating, completion, ownership, validation) or when a requirement looks unspecified. Bring open questions to the user; leave the answer to them.
+Each entry says when to read the document and when to update it.
+
+- `PRD.md`: product rules, customer requirements kept apart from current code behaviour, and open questions.
+  - Read it before you change business behaviour (status, rating, completion, ownership, validation) or when a requirement looks unspecified or ambiguous.
+  - Update it when finished work changes the product's actual behaviour, its features or its business rules: `## Features`, `## Current code behaviour`, `## Business rules found in code`.
+  - `## Customer requirements` and `## Open questions` change only on the user's decision. Bring open questions to the user; leave the answer to them.
+- `ROADMAP.md`: planned tasks in priority order.
+  - Read it when you choose the next task, or before you change an endpoint, the media list, or the API docs.
+  - Update a task's status after its implementation and checks, once the user has confirmed it is complete. Written code alone leaves the status unchanged. When the `done` status belongs in the implementation commit, put it in that same commit.
+- `specs/`: one spec per feature, such as `specs/filter-by-type.md`.
+  - Read the feature's spec before you implement it.
+  - For a new feature, write the spec before any code. A spec states the behaviour as `done when` criteria, the edge cases, and an `Out of scope` section.
+  - Update the spec when the user changes an agreed requirement. For an open question, bring it to the user and record only their decision.
+- `docs/openapi.yaml`: the OpenAPI spec of the API, served at `/docs`.
+  - Read it before you add or change an endpoint, a parameter, a request or a response.
+  - An endpoint change is done only when `docs/openapi.yaml` matches it: its parameters, request body fields, responses and status codes. Update `docs/openapi.yaml` in the same change as the code. The OpenAPI requirement applies even when it is not explicitly listed in a feature spec or implementation plan. The final report names the OpenAPI change.
 - `README.md`: setup steps and curl examples.
-- `docs/openapi.yaml`: the OpenAPI spec of the API, served at `/docs`. Read it before you add or change an endpoint, a request field or a response.
-- An endpoint change is done only when `docs/openapi.yaml` matches it: its parameters, request body fields, responses and status codes. Update `docs/openapi.yaml` in the same change as the code. The OpenAPI requirement applies even when it is not explicitly listed in a feature spec or implementation plan. The final report names the OpenAPI change.
-- `ROADMAP.md`: planned tasks in priority order. Read it when you choose the next task, or before you change an endpoint, the media list, or the API docs.
+  - Read it when the task touches installing, configuring, running or using the project.
+  - Update it when those instructions or the project description actually change; otherwise leave it unchanged.
