@@ -137,11 +137,18 @@ paths:
           description: Only items with this status.
           schema:
             $ref: "#/components/schemas/MediaStatus"
+        - name: type
+          in: query
+          required: false
+          description: |
+            Only items of this type. Values are case-sensitive; any other value, an empty value or a repeated parameter is a 400. Combines with `status`: an item must match both. The filters apply before sorting and pagination, and `totalItems` counts only the matching items.
+          schema:
+            $ref: "#/components/schemas/MediaType"
         - name: sort
           in: query
           required: false
           description: |
-            Order by rating: `rating_desc` (5 to 1) or `rating_asc` (1 to 5). Values are case-sensitive; any other value, an empty value or a repeated parameter is a 400. Items without a rating come last in both directions. Items with the same rating, and items without a rating, are ordered newest first, then by id descending. Without `sort`, the list is newest first. The filter by `status` applies before sorting, and `page`/`perPage` apply after it; `totalItems` does not depend on `sort`.
+            Order by rating: `rating_desc` (5 to 1) or `rating_asc` (1 to 5). Values are case-sensitive; any other value, an empty value or a repeated parameter is a 400. Items without a rating come last in both directions. Items with the same rating, and items without a rating, are ordered newest first, then by id descending. Without `sort`, the list is newest first. The filters by `status` and `type` apply before sorting, and `page`/`perPage` apply after it; `totalItems` does not depend on `sort`.
           schema:
             type: string
             enum: [rating_desc, rating_asc]
