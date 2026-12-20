@@ -66,7 +66,7 @@ Each entry says when to read the document and when to update it.
   - Update a task's status after its implementation and checks, once the user has confirmed it is complete. Written code alone leaves the status unchanged. When the `done` status belongs in the implementation commit, put it in that same commit.
 - `specs/`: one spec per feature, such as `specs/filter-by-type.md`.
   - Read the feature's spec before you implement it.
-  - For a new feature, write the spec before any code. A spec has exactly these sections, in order: `## Goal`, `## Behavior` (starts with "Done when:"), `## Edge cases`, `## Out of scope`, `## Open questions`. It describes observable behaviour only; which files to change, queries and test placement belong in the implementation plan. `## Open questions` names the related open questions from `PRD.md` and records only the owner's decisions.
+  - For a new feature, write the spec before any code. A spec has exactly these sections, in order: `## Goal`, `## Behavior` (starts with "Done when:"), `## Edge cases`, `## Out of scope`, `## Open questions`. It describes observable behaviour only; which files to change, queries and test placement belong in the implementation plan. Before a spec is complete, every question is resolved by the user and recorded in `## Behavior` or `## Edge cases`; `## Open questions` then contains `None`.
   - Update the spec when the user changes an agreed requirement. For an open question, bring it to the user and record only their decision.
 - `docs/openapi.yaml`: the OpenAPI spec of the API, served at `/docs`.
   - Read it before you add or change an endpoint, a parameter, a request or a response.

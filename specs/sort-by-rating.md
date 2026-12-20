@@ -25,9 +25,10 @@ Done when:
 
 - Values are case-sensitive. Any other value is a 400 in the current validation format, `{ message, errors: { sort: [...] } }`. This includes an unknown value (`sort=rating`), an empty value (`sort=`), a different case (`sort=RATING_DESC`) and a repeated parameter (`sort=rating_asc&sort=rating_desc`).
 - Items without a rating are all `planned` and `in_progress` items and completed items without a rating. With `status=completed`, the completed items without a rating come last.
+- A completed item without a rating (`PRD.md` open question 4). Decision for this feature: keep the current behaviour. Such items are allowed and sort with the unrated items, last.
 - Equal ratings across a page boundary: the tie-break makes the order deterministic for an unchanged set of items. While no item is created, changed or deleted, consecutive pages neither repeat nor skip an item.
 - There is no value for the default order (no `created_desc`).
-- Unknown query parameters stay ignored.
+- Unknown query parameters (`PRD.md` open question 5). Decision for this feature: keep the current behaviour. They stay ignored.
 
 ## Out of scope
 
@@ -40,7 +41,4 @@ Done when:
 
 ## Open questions
 
-These open questions in `PRD.md` touch this feature. They stay open; this feature keeps the current behaviour.
-
-- Question 4: can a completed item have no rating? Today it can, and such items sort with the unrated items, last.
-- Question 5: how should the API treat an unknown query parameter? Today it is ignored.
+None

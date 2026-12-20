@@ -26,7 +26,7 @@ Done when:
 - A page past the end returns an empty list, as before.
 - Another user's items never appear, also when they have the requested type: `type=game` returns only the user's own games.
 - With `type` and `sort` and a small `perPage`, consecutive pages give the filtered items in the sorted order, with no repeats.
-- Misspelled parameters such as `types=book` or `Type=book` are unknown parameters: they are ignored, and the list contains every type.
+- Unknown query parameters (`PRD.md` open question 5). Decision for this feature: keep the current behaviour. They are ignored. Misspelled parameters such as `types=book` or `Type=book` are unknown parameters, so the list contains every type.
 
 ## Out of scope
 
@@ -39,4 +39,4 @@ Done when:
 
 ## Open questions
 
-- Question 5 in `PRD.md`: how should the API treat an unknown query parameter? It stays open. Today unknown parameters are ignored, so a misspelled `type` returns the unfiltered list.
+None

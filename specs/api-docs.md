@@ -44,6 +44,20 @@ Done when:
 
 - The API description (`info.description`) says that any request with a JSON body can get 400 (malformed JSON), 413 (body over the size limit) or 415 (unsupported charset or encoding).
 
+### Behaviours not confirmed by the product owner
+
+Five behaviours are open questions in `PRD.md` (`## Open questions`) at product level. Decision for this feature: keep the current behaviour. The OpenAPI document describes each as the API does it today, and ends its `description` with this exact note:
+
+> Current implementation, not confirmed by the product owner; may change.
+
+| Behaviour (PRD question)                                  | Where the note goes                               |
+| --------------------------------------------------------- | ------------------------------------------------- |
+| `rating: null` is rejected with 400 (1)                   | `rating` in the create and update request schemas |
+| Leaving `completed` clears `rating` and `completedAt` (2) | `PATCH /media/{id}` description                   |
+| Duplicate titles are allowed, also with the same type (3) | `title` in the create request schema              |
+| A completed item may have no rating (4)                   | `rating` in the media item response schema        |
+| Unknown query parameters are ignored (5)                  | `GET /media` description                          |
+
 ### Docs for people and agents
 
 - `README.md` has a section `## API documentation` after `## Try it with curl` and its `### Windows` subsection. It gives `http://localhost:3000/docs` and `http://localhost:3000/openapi.yaml`, and says that after a login with `POST /auth/login` in Swagger UI the browser keeps the session cookie, so "Try it out" works for the other endpoints.
@@ -66,14 +80,4 @@ Done when:
 
 ## Open questions
 
-Five behaviours are open questions in `PRD.md` (`## Open questions`). They stay open. The OpenAPI document describes each as the API does it today, and ends its `description` with this exact note:
-
-> Current implementation, not confirmed by the product owner; may change.
-
-| Behaviour (PRD question)                                  | Where the note goes                               |
-| --------------------------------------------------------- | ------------------------------------------------- |
-| `rating: null` is rejected with 400 (1)                   | `rating` in the create and update request schemas |
-| Leaving `completed` clears `rating` and `completedAt` (2) | `PATCH /media/{id}` description                   |
-| Duplicate titles are allowed, also with the same type (3) | `title` in the create request schema              |
-| A completed item may have no rating (4)                   | `rating` in the media item response schema        |
-| Unknown query parameters are ignored (5)                  | `GET /media` description                          |
+None
